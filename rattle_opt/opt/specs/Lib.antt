@@ -1,0 +1,4 @@
+-- Re-exports `fdps_base` specs so `fdps_opt` proves exact bit-for-bit (`0 LSB`)
+-- refinement against the scalar baseline model.
+
+pub from Rattle.fdps_base.specs use fdps_morton32_spec, fdps_morton64_spec

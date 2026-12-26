@@ -1,0 +1,12 @@
+-- Exact 30-bit (`u32`) and 63-bit (`u64`) 3D Morton Z-order specifications for `FDPS`.
+-- Reuses `@rattle_dsp_proofs//dsp_core`'s `morton32_spec` and `morton64_spec` with FDPS's
+-- axis ordering (`src/morton_key3.hpp`): x at bits 3k+2, y at bits 3k+1, z at bits 3k.
+
+from Prim.Native.Nat use ℕ
+from Rattle.dsp_core.specs.Morton use morton32_spec, morton64_spec
+
+abbrev pub fdps_morton32_spec : ℕ → ℕ → ℕ → ℕ
+fdps_morton32_spec x y z = morton32_spec x y z
+
+abbrev pub fdps_morton64_spec : ℕ → ℕ → ℕ → ℕ
+fdps_morton64_spec x y z = morton64_spec x y z
