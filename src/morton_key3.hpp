@@ -2,7 +2,7 @@
 
 #include <iostream>
 #include <iomanip>
-#if defined(__BMI2__) && !defined(__CUDA_ARCH__)
+#if defined(__BMI2__) && defined(__x86_64__) && !defined(__CUDA_ARCH__)
 #include <immintrin.h>
 #endif
 #include "vector3.hpp"
@@ -11,7 +11,7 @@
 namespace ParticleSimulator {
 
 namespace detail {
-#if !defined(__BMI2__) || defined(__CUDA_ARCH__)
+#if !defined(__BMI2__) || !defined(__x86_64__) || defined(__CUDA_ARCH__)
 // 7-bit 3D Morton bit-spread tables:
 //   kMorton3D7BitZ[v] = sum_{b=0..6} (((v >> b) & 1) << (3 * b))
 //   kMorton3D7BitY[v] = kMorton3D7BitZ[v] << 1
@@ -75,7 +75,7 @@ static constexpr U32 kMorton3D7BitX[128] = {
 
 // Interleave low 21 bits of (x, y, z) into 63-bit Morton code: x at 3b+2, y at 3b+1, z at 3b.
 inline U64 interleaveMorton3D64(const U64 x, const U64 y, const U64 z) {
-#if defined(__BMI2__) && !defined(__CUDA_ARCH__)
+#if defined(__BMI2__) && defined(__x86_64__) && !defined(__CUDA_ARCH__)
     return _pdep_u64(x, 0x4924924924924924ULL) | _pdep_u64(y, 0x2492492492492492ULL) | _pdep_u64(z, 0x1249249249249249ULL);
 #else
     const U64 c0 = static_cast<U64>(kMorton3D7BitX[x & 0x7fU] | kMorton3D7BitY[y & 0x7fU] | kMorton3D7BitZ[z & 0x7fU]);
@@ -87,7 +87,7 @@ inline U64 interleaveMorton3D64(const U64 x, const U64 y, const U64 z) {
 
 // Interleave low 10 bits of (x, y, z) into 30-bit Morton code: x at 3b+2, y at 3b+1, z at 3b.
 inline U32 interleaveMorton3D32(const U32 x, const U32 y, const U32 z) {
-#if defined(__BMI2__) && !defined(__CUDA_ARCH__)
+#if defined(__BMI2__) && defined(__x86_64__) && !defined(__CUDA_ARCH__)
     return _pdep_u32(x, 0x24924924U) | _pdep_u32(y, 0x12492492U) | _pdep_u32(z, 0x09249249U);
 #else
     const U32 c0 = kMorton3D7BitX[x & 0x7fU] | kMorton3D7BitY[y & 0x7fU] | kMorton3D7BitZ[z & 0x7fU];
